@@ -1,3 +1,10 @@
+# [1.5.0](https://github.com/smartive/swiss-qr-bill-decoder/compare/v1.4.6...v1.5.0) (2026-12-11)
+
+
+### Features
+
+* render PDFs natively without ghostscript ([#264](https://github.com/smartive/swiss-qr-bill-decoder/issues/264)) ([b62b709](https://github.com/smartive/swiss-qr-bill-decoder/commit/b62b70992c733da62b1aa1690f07e326fb9b33a6))
+
 ## [1.4.6](https://github.com/smartive/swiss-qr-bill-decoder/compare/v1.4.5...v1.4.6) (2026-12-09)
 
 
