@@ -15,15 +15,12 @@ use image::GrayImage;
 use rayon::prelude::*;
 use rqrr::PreparedImage;
 use std::path::Path;
-use tempfile::tempdir;
 
 const CONTRAST: f32 = 40.0;
 const THRESHOLD: u8 = 180;
 
 pub fn get_qr_bill_data(file_path: &str, fail_on_error: bool) -> Vec<QRData> {
-    let tmp_dir = tempdir().expect("Failed to create temporary directory");
-
-    let images = load_images(file_path, tmp_dir.path());
+    let images = load_images(file_path);
 
     let qr_data_results: Vec<_> = images
         .into_par_iter()
@@ -35,14 +32,14 @@ pub fn get_qr_bill_data(file_path: &str, fail_on_error: bool) -> Vec<QRData> {
     qr_data_results.into_iter().filter_map(Result::ok).collect()
 }
 
-fn load_images(file_path: &str, tmp_dir_path: &Path) -> Vec<DynamicImage> {
+fn load_images(file_path: &str) -> Vec<DynamicImage> {
     let extension = Path::new(file_path)
         .extension()
         .and_then(|ext| ext.to_str())
         .map(|ext| ext.to_ascii_lowercase());
 
     match extension.as_deref() {
-        Some("pdf") => pdf_converter::convert_to_png(file_path, tmp_dir_path),
+        Some("pdf") => pdf_converter::convert_to_images(file_path),
         Some("png" | "jpg" | "jpeg") => vec![image::open(file_path).expect("Failed to load image")],
         _ => panic!("Unsupported file format"),
     }
