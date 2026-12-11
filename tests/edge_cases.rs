@@ -27,7 +27,6 @@ fn minimal_jpeg() {
 }
 
 #[test]
-#[ignore]
 fn minimal_pdf() {
     let actual = get_qr_bill_data("tests/data/minimal.pdf", true);
 
@@ -60,7 +59,6 @@ fn full_jpeg() {
 }
 
 #[test]
-#[ignore]
 fn full_pdf() {
     let actual = get_qr_bill_data("tests/data/full.pdf", true);
 
@@ -93,7 +91,6 @@ fn rotated_jpeg() {
 }
 
 #[test]
-#[ignore]
 fn rotated_pdf() {
     let actual = get_qr_bill_data("tests/data/rotated.pdf", true);
 
@@ -135,7 +132,6 @@ fn double_jpeg() {
 }
 
 #[test]
-#[ignore]
 fn double_pdf() {
     let actual = get_qr_bill_data("tests/data/double.pdf", true);
     let expected = [expected_double_1(), expected_double_2()];
@@ -167,7 +163,6 @@ fn none_jpeg() {
 }
 
 #[test]
-#[ignore]
 fn none_pdf() {
     let actual = get_qr_bill_data("tests/data/none.pdf", true);
 
