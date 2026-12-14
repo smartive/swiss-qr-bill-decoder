@@ -137,9 +137,8 @@ mod tests {
     use super::*;
     use indoc::indoc;
 
-    #[test]
-    fn test_parse_qr_code_data() -> Result<(), ParseError> {
-        const MY_CONST: &str = indoc! {r#"
+    /// A valid QR bill with a structured creditor and debtor and a QR reference
+    const VALID: &str = indoc! {r#"
         SPC
         0200
         1
@@ -174,7 +173,36 @@ mod tests {
         //S1/10/1234/11/201021/30/102673386/32/7.7/40/0:30
         "#};
 
-        let qr_code_data: QRData = MY_CONST.parse()?;
+    /// Line numbers (0-based) in `VALID`
+    const IBAN: usize = 3;
+    const CREDITOR_TYPE: usize = 4;
+    const CREDITOR_STREET: usize = 6;
+    const CREDITOR_BUILDING_NUMBER: usize = 7;
+    const CREDITOR_POSTAL_CODE: usize = 8;
+    const CREDITOR_TOWN: usize = 9;
+    const CURRENCY: usize = 19;
+    const DEBTOR: std::ops::RangeInclusive<usize> = 20..=26;
+    const REFERENCE_TYPE: usize = 27;
+    const REFERENCE: usize = 28;
+    const TRAILER: usize = 30;
+
+    /// `VALID` with the given lines replaced
+    fn with_lines(replacements: &[(usize, &str)]) -> String {
+        let mut lines: Vec<&str> = VALID.lines().collect();
+        for &(index, line) in replacements {
+            lines[index] = line;
+        }
+        lines.join("\n")
+    }
+
+    /// The first `count` lines of `VALID`
+    fn truncated(count: usize) -> String {
+        VALID.lines().take(count).collect::<Vec<_>>().join("\n")
+    }
+
+    #[test]
+    fn test_parse_qr_code_data() -> Result<(), ParseError> {
+        let qr_code_data: QRData = VALID.parse()?;
 
         let expected = QRData {
             iban: "CH6431961000004421557".to_string(),
@@ -204,6 +232,121 @@ mod tests {
 
         assert_eq!(expected, qr_code_data);
 
+        Ok(())
+    }
+
+    #[test]
+    fn test_parse_errors() {
+        let cases = [
+            (with_lines(&[(0, "XYZ")]), ParseError::InvalidHeader),
+            (with_lines(&[(1, "0100")]), ParseError::UnsupportedVersion),
+            (with_lines(&[(2, "2")]), ParseError::UnsupportedCodingType),
+            (with_lines(&[(IBAN, "")]), ParseError::MissingIban),
+            (
+                with_lines(&[(IBAN, "DE89370400440532013000")]),
+                ParseError::UnsupportedIban,
+            ),
+            (
+                with_lines(&[(CREDITOR_TYPE, "")]),
+                ParseError::MissingAddressType,
+            ),
+            (
+                with_lines(&[(CREDITOR_TYPE, "X")]),
+                ParseError::UnsupportedAddressType,
+            ),
+            (
+                truncated(CREDITOR_POSTAL_CODE),
+                ParseError::MissingAddressField("postal code"),
+            ),
+            (with_lines(&[(CURRENCY, "")]), ParseError::MissingCurrency),
+            (
+                with_lines(&[(CURRENCY, "USD")]),
+                ParseError::UnsupportedCurrency,
+            ),
+            (
+                with_lines(&[(REFERENCE_TYPE, "")]),
+                ParseError::MissingReferenceType,
+            ),
+            (
+                with_lines(&[(REFERENCE_TYPE, "ABC")]),
+                ParseError::UnsupportedReferenceType,
+            ),
+            (truncated(REFERENCE), ParseError::MissingReference),
+            (with_lines(&[(REFERENCE, "")]), ParseError::EmptyReference),
+            (
+                with_lines(&[(REFERENCE_TYPE, "SCOR"), (REFERENCE, "")]),
+                ParseError::EmptyReference,
+            ),
+            (with_lines(&[(TRAILER, "XXX")]), ParseError::MissingTrailer),
+            (String::new(), ParseError::InvalidHeader),
+        ];
+
+        for (text, expected) in cases {
+            assert_eq!(text.parse::<QRData>(), Err(expected), "input:\n{text}");
+        }
+    }
+
+    #[test]
+    fn test_parse_without_reference() -> Result<(), ParseError> {
+        let qr_code_data: QRData =
+            with_lines(&[(REFERENCE_TYPE, "NON"), (REFERENCE, "")]).parse()?;
+
+        assert_eq!(qr_code_data.reference_type, ReferenceType::Non);
+        assert_eq!(qr_code_data.reference, None);
+        Ok(())
+    }
+
+    #[test]
+    fn test_parse_without_debtor() -> Result<(), ParseError> {
+        let replacements: Vec<_> = DEBTOR.map(|index| (index, "")).collect();
+        let qr_code_data: QRData = with_lines(&replacements).parse()?;
+
+        assert_eq!(qr_code_data.sender_address, None);
+        assert_eq!(qr_code_data.reference_type, ReferenceType::Qrr);
+        Ok(())
+    }
+
+    #[test]
+    fn test_parse_combined_address() -> Result<(), ParseError> {
+        let qr_code_data: QRData = with_lines(&[
+            (CREDITOR_TYPE, "K"),
+            (CREDITOR_STREET, "Musterstrasse 123"),
+            (CREDITOR_BUILDING_NUMBER, "8000 Seldwyla"),
+            (CREDITOR_POSTAL_CODE, ""),
+            (CREDITOR_TOWN, ""),
+        ])
+        .parse()?;
+
+        assert_eq!(
+            qr_code_data.recipient_address,
+            Address {
+                address_type: AddressType::Combined,
+                name: "Max Muster & Söhne".to_string(),
+                address_line_1: "Musterstrasse 123".to_string(),
+                address_line_2: "8000 Seldwyla".to_string(),
+                country: "CH".to_string(),
+            }
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn test_parse_crlf_line_endings() -> Result<(), ParseError> {
+        let crlf = VALID.lines().collect::<Vec<_>>().join("\r\n");
+
+        assert_eq!(crlf.parse::<QRData>()?, VALID.parse::<QRData>()?);
+        Ok(())
+    }
+
+    #[test]
+    fn test_parse_trims_reference() -> Result<(), ParseError> {
+        let qr_code_data: QRData =
+            with_lines(&[(REFERENCE, " 000008207791225857421286694 ")]).parse()?;
+
+        assert_eq!(
+            qr_code_data.reference.as_deref(),
+            Some("000008207791225857421286694")
+        );
         Ok(())
     }
 }

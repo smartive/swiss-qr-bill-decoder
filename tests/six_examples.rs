@@ -31,8 +31,7 @@ fn six_example_01() {
         billing_information: None,
     }];
 
-    assert_eq!(actual.len(), expected.len());
-    assert_eq!(actual[0], expected[0]);
+    assert_eq!(actual, expected);
 }
 
 #[test]
@@ -63,8 +62,7 @@ fn six_example_02() {
         billing_information: Some("//S1/10/1234/11/201021/30/102673386/32/7.7/40/0:30".to_string()),
     }];
 
-    assert_eq!(actual.len(), expected.len());
-    assert_eq!(actual[0], expected[0]);
+    assert_eq!(actual, expected);
 }
 
 #[test]
@@ -89,8 +87,7 @@ fn six_example_03() {
         billing_information: None,
     }];
 
-    assert_eq!(actual.len(), expected.len());
-    assert_eq!(actual[0], expected[0]);
+    assert_eq!(actual, expected);
 }
 
 #[test]
@@ -121,8 +118,7 @@ fn six_example_04() {
         billing_information: None,
     }];
 
-    assert_eq!(actual.len(), expected.len());
-    assert_eq!(actual[0], expected[0]);
+    assert_eq!(actual, expected);
 }
 
 #[test]
@@ -153,8 +149,7 @@ fn six_example_05() {
         billing_information: None,
     }];
 
-    assert_eq!(actual.len(), expected.len());
-    assert_eq!(actual[0], expected[0]);
+    assert_eq!(actual, expected);
 }
 
 #[test]
@@ -185,6 +180,5 @@ fn six_example_06() {
         billing_information: None,
     }];
 
-    assert_eq!(actual.len(), expected.len());
-    assert_eq!(actual[0], expected[0]);
+    assert_eq!(actual, expected);
 }

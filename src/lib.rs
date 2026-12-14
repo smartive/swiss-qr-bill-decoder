@@ -13,7 +13,7 @@ pub use crate::error::{Error, ParseError};
 pub use crate::models::address::{Address, AddressType};
 pub use crate::models::qr_data::{Currency, QRData, ReferenceType};
 
-use image::imageops::FilterType;
+use image::imageops::{self, FilterType};
 use image::{DynamicImage, GrayImage};
 use rayon::prelude::*;
 use rqrr::PreparedImage;
@@ -57,70 +57,31 @@ fn load_images(file_path: &Path) -> Result<Vec<DynamicImage>, Error> {
     }
 }
 
+/// Image variants to try in order, until one of them contains a decodable QR code
+const CANDIDATES: &[fn(&GrayImage) -> GrayImage] = &[
+    |img| img.clone(),
+    |img| imageops::contrast(img, CONTRAST),
+    |img| threshold_image(img, THRESHOLD),
+    invert_image,
+    |img| threshold_image(&invert_image(img), THRESHOLD),
+    |img| imageops::rotate90(img),
+    |img| imageops::rotate180(img),
+    |img| imageops::rotate270(img),
+    |img| imageops::resize(img, img.width() * 2, img.height() * 2, FilterType::Nearest),
+    |img| {
+        let (width, height) = ((img.width() / 2).max(1), (img.height() / 2).max(1));
+        imageops::resize(img, width, height, FilterType::Triangle)
+    },
+];
+
 fn extract_qr_data(img: &DynamicImage) -> Vec<Result<QRData, ParseError>> {
     let original = img.to_luma8();
 
-    let decoded = decode_qr_from_grayscale(original.clone());
-    if !decoded.is_empty() {
-        return decoded;
-    }
-
-    let contrast = image::imageops::contrast(&original, CONTRAST);
-    let decoded = decode_qr_from_grayscale(contrast);
-    if !decoded.is_empty() {
-        return decoded;
-    }
-
-    let thresholded = threshold_image(&original, THRESHOLD);
-    let decoded = decode_qr_from_grayscale(thresholded);
-    if !decoded.is_empty() {
-        return decoded;
-    }
-
-    let inverted = invert_image(&original);
-    let decoded = decode_qr_from_grayscale(inverted.clone());
-    if !decoded.is_empty() {
-        return decoded;
-    }
-
-    let thresholded_inverted = threshold_image(&inverted, THRESHOLD);
-    let decoded = decode_qr_from_grayscale(thresholded_inverted);
-    if !decoded.is_empty() {
-        return decoded;
-    }
-
-    for candidate in [
-        image::imageops::rotate90(&original),
-        image::imageops::rotate180(&original),
-        image::imageops::rotate270(&original),
-    ] {
-        let decoded = decode_qr_from_grayscale(candidate);
-        if !decoded.is_empty() {
-            return decoded;
-        }
-    }
-
-    for candidate in [
-        image::imageops::resize(
-            &original,
-            original.width() * 2,
-            original.height() * 2,
-            FilterType::Nearest,
-        ),
-        image::imageops::resize(
-            &original,
-            (original.width() / 2).max(1),
-            (original.height() / 2).max(1),
-            FilterType::Triangle,
-        ),
-    ] {
-        let decoded = decode_qr_from_grayscale(candidate);
-        if !decoded.is_empty() {
-            return decoded;
-        }
-    }
-
-    Vec::new()
+    CANDIDATES
+        .iter()
+        .map(|transform| decode_qr_from_grayscale(transform(&original)))
+        .find(|decoded| !decoded.is_empty())
+        .unwrap_or_default()
 }
 
 fn decode_qr_from_grayscale(img: GrayImage) -> Vec<Result<QRData, ParseError>> {
@@ -134,7 +95,7 @@ fn decode_qr_from_grayscale(img: GrayImage) -> Vec<Result<QRData, ParseError>> {
 
 fn invert_image(img: &GrayImage) -> GrayImage {
     let mut inverted = img.clone();
-    image::imageops::invert(&mut inverted);
+    imageops::invert(&mut inverted);
     inverted
 }
 
