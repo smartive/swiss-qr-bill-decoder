@@ -1,3 +1,19 @@
+# [2.0.0](https://github.com/smartive/swiss-qr-bill-decoder/compare/v1.5.0...v2.0.0) (2026-12-14)
+
+
+* feat!: return typed errors and expose public models ([#267](https://github.com/smartive/swiss-qr-bill-decoder/issues/267)) ([83bbc75](https://github.com/smartive/swiss-qr-bill-decoder/commit/83bbc758f6d99377546b21151c86140814658a2b))
+
+
+### BREAKING CHANGES
+
+* get_qr_bill_data takes only a path and returns
+Result<Vec<Result<QRData, ParseError>>, Error>. QRData::new and
+Address::new are removed in favour of public fields, and
+address_type, currency and reference_type are now enums.
+
+Co-authored-by: Mike <mike@smartive.ch>
+Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+
 # [1.5.0](https://github.com/smartive/swiss-qr-bill-decoder/compare/v1.4.6...v1.5.0) (2026-12-11)
 
 
