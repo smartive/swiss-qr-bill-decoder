@@ -1,7 +1,6 @@
 name: Test
 
 env:
-  PROJECT_NAME: swiss-qr-bill-decoder
   CARGO_TERM_COLOR: always
 
 on:

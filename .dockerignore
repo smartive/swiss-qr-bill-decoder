@@ -1,2 +1,7 @@
 target/
 Dockerfile
+.git/
+.github/
+.idea/
+tests/
+**/.DS_Store

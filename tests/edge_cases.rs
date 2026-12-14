@@ -3,174 +3,49 @@ mod common;
 use common::decode;
 use swiss_qr_bill_decoder::{Address, AddressType, Currency, QRData, ReferenceType};
 
-#[test]
-fn minimal_png() {
-    let actual = decode("tests/data/minimal.png");
+/// Generate one test per file format for `tests/data/<name>.<format>`
+macro_rules! test_all_formats {
+    ($($name:ident => $expected:expr;)*) => {$(
+        mod $name {
+            use super::*;
 
-    assert_eq!(actual.len(), 1);
-    assert_eq!(actual[0], expected_minimal());
+            fn check(format: &str) {
+                let path = format!("tests/data/{}.{format}", stringify!($name));
+                assert_eq!(decode(&path), $expected, "{path}");
+            }
+
+            #[test]
+            fn png() {
+                check("png");
+            }
+
+            #[test]
+            fn jpg() {
+                check("jpg");
+            }
+
+            #[test]
+            fn jpeg() {
+                check("jpeg");
+            }
+
+            #[test]
+            fn pdf() {
+                check("pdf");
+            }
+        }
+    )*};
 }
 
-#[test]
-fn minimal_jpg() {
-    let actual = decode("tests/data/minimal.jpg");
-
-    assert_eq!(actual.len(), 1);
-    assert_eq!(actual[0], expected_minimal());
+test_all_formats! {
+    minimal => [expected_minimal()];
+    full => [expected_full()];
+    rotated => [expected_rotated()];
+    double => [expected_double_1(), expected_double_2()];
+    none => [] as [QRData; 0];
 }
 
-#[test]
-fn minimal_jpeg() {
-    let actual = decode("tests/data/minimal.jpeg");
-
-    assert_eq!(actual.len(), 1);
-    assert_eq!(actual[0], expected_minimal());
-}
-
-#[test]
-fn minimal_pdf() {
-    let actual = decode("tests/data/minimal.pdf");
-
-    assert_eq!(actual.len(), 1);
-    assert_eq!(actual[0], expected_minimal());
-}
-
-#[test]
-fn full_png() {
-    let actual = decode("tests/data/full.png");
-
-    assert_eq!(actual.len(), 1);
-    assert_eq!(actual[0], expected_full());
-}
-
-#[test]
-fn full_jpg() {
-    let actual = decode("tests/data/full.jpg");
-
-    assert_eq!(actual.len(), 1);
-    assert_eq!(actual[0], expected_full());
-}
-
-#[test]
-fn full_jpeg() {
-    let actual = decode("tests/data/full.jpeg");
-
-    assert_eq!(actual.len(), 1);
-    assert_eq!(actual[0], expected_full());
-}
-
-#[test]
-fn full_pdf() {
-    let actual = decode("tests/data/full.pdf");
-
-    assert_eq!(actual.len(), 1);
-    assert_eq!(actual[0], expected_full());
-}
-
-#[test]
-fn rotated_png() {
-    let actual = decode("tests/data/rotated.png");
-
-    assert_eq!(actual.len(), 1);
-    assert_eq!(actual[0], expected_rotated());
-}
-
-#[test]
-fn rotated_jpg() {
-    let actual = decode("tests/data/rotated.jpg");
-
-    assert_eq!(actual.len(), 1);
-    assert_eq!(actual[0], expected_rotated());
-}
-
-#[test]
-fn rotated_jpeg() {
-    let actual = decode("tests/data/rotated.jpeg");
-
-    assert_eq!(actual.len(), 1);
-    assert_eq!(actual[0], expected_rotated());
-}
-
-#[test]
-fn rotated_pdf() {
-    let actual = decode("tests/data/rotated.pdf");
-
-    assert_eq!(actual.len(), 1);
-    assert_eq!(actual[0], expected_rotated());
-}
-
-#[test]
-fn double_png() {
-    let actual = decode("tests/data/double.png");
-
-    let expected = [expected_double_1(), expected_double_2()];
-
-    assert_eq!(actual.len(), expected.len());
-    assert_eq!(actual[0], expected[0]);
-    assert_eq!(actual[1], expected[1]);
-}
-
-#[test]
-fn double_jpg() {
-    let actual = decode("tests/data/double.jpg");
-
-    let expected = [expected_double_1(), expected_double_2()];
-
-    assert_eq!(actual.len(), expected.len());
-    assert_eq!(actual[0], expected[0]);
-    assert_eq!(actual[1], expected[1]);
-}
-
-#[test]
-fn double_jpeg() {
-    let actual = decode("tests/data/double.jpeg");
-
-    let expected = [expected_double_1(), expected_double_2()];
-
-    assert_eq!(actual.len(), expected.len());
-    assert_eq!(actual[0], expected[0]);
-    assert_eq!(actual[1], expected[1]);
-}
-
-#[test]
-fn double_pdf() {
-    let actual = decode("tests/data/double.pdf");
-    let expected = [expected_double_1(), expected_double_2()];
-
-    assert_eq!(actual.len(), expected.len());
-    assert_eq!(actual[0], expected[0]);
-    assert_eq!(actual[1], expected[1]);
-}
-
-#[test]
-fn none_png() {
-    let actual = decode("tests/data/none.png");
-
-    assert!(actual.is_empty());
-}
-
-#[test]
-fn none_jpg() {
-    let actual = decode("tests/data/none.jpg");
-
-    assert!(actual.is_empty());
-}
-
-#[test]
-fn none_jpeg() {
-    let actual = decode("tests/data/none.jpeg");
-
-    assert!(actual.is_empty());
-}
-
-#[test]
-fn none_pdf() {
-    let actual = decode("tests/data/none.pdf");
-
-    assert!(actual.is_empty());
-}
-
-pub fn expected_minimal() -> QRData {
+fn expected_minimal() -> QRData {
     QRData {
         iban: "CH4289144165265158476".to_string(),
         recipient_address: Address {
@@ -190,7 +65,7 @@ pub fn expected_minimal() -> QRData {
     }
 }
 
-pub fn expected_full() -> QRData {
+fn expected_full() -> QRData {
     QRData {
         iban: "CH3389144927977473182".to_string(),
         recipient_address: Address {
@@ -216,7 +91,7 @@ pub fn expected_full() -> QRData {
     }
 }
 
-pub fn expected_rotated() -> QRData {
+fn expected_rotated() -> QRData {
     QRData {
         iban: "CH3389144927977473182".to_string(),
         recipient_address: Address {
@@ -242,7 +117,7 @@ pub fn expected_rotated() -> QRData {
     }
 }
 
-pub fn expected_double_1() -> QRData {
+fn expected_double_1() -> QRData {
     QRData {
         iban: "CH3389144927977473182".to_string(),
         recipient_address: Address {
@@ -268,7 +143,7 @@ pub fn expected_double_1() -> QRData {
     }
 }
 
-pub fn expected_double_2() -> QRData {
+fn expected_double_2() -> QRData {
     QRData {
         iban: "CH4289144165265158476".to_string(),
         recipient_address: Address {
