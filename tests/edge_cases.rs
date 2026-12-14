@@ -1,10 +1,11 @@
-use swiss_qr_bill_decoder::get_qr_bill_data;
-use swiss_qr_bill_decoder::models::address::Address;
-use swiss_qr_bill_decoder::models::qr_data::QRData;
+mod common;
+
+use common::decode;
+use swiss_qr_bill_decoder::{Address, AddressType, Currency, QRData, ReferenceType};
 
 #[test]
 fn minimal_png() {
-    let actual = get_qr_bill_data("tests/data/minimal.png", true);
+    let actual = decode("tests/data/minimal.png");
 
     assert_eq!(actual.len(), 1);
     assert_eq!(actual[0], expected_minimal());
@@ -12,7 +13,7 @@ fn minimal_png() {
 
 #[test]
 fn minimal_jpg() {
-    let actual = get_qr_bill_data("tests/data/minimal.jpg", true);
+    let actual = decode("tests/data/minimal.jpg");
 
     assert_eq!(actual.len(), 1);
     assert_eq!(actual[0], expected_minimal());
@@ -20,7 +21,7 @@ fn minimal_jpg() {
 
 #[test]
 fn minimal_jpeg() {
-    let actual = get_qr_bill_data("tests/data/minimal.jpeg", true);
+    let actual = decode("tests/data/minimal.jpeg");
 
     assert_eq!(actual.len(), 1);
     assert_eq!(actual[0], expected_minimal());
@@ -28,7 +29,7 @@ fn minimal_jpeg() {
 
 #[test]
 fn minimal_pdf() {
-    let actual = get_qr_bill_data("tests/data/minimal.pdf", true);
+    let actual = decode("tests/data/minimal.pdf");
 
     assert_eq!(actual.len(), 1);
     assert_eq!(actual[0], expected_minimal());
@@ -36,7 +37,7 @@ fn minimal_pdf() {
 
 #[test]
 fn full_png() {
-    let actual = get_qr_bill_data("tests/data/full.png", true);
+    let actual = decode("tests/data/full.png");
 
     assert_eq!(actual.len(), 1);
     assert_eq!(actual[0], expected_full());
@@ -44,7 +45,7 @@ fn full_png() {
 
 #[test]
 fn full_jpg() {
-    let actual = get_qr_bill_data("tests/data/full.jpg", true);
+    let actual = decode("tests/data/full.jpg");
 
     assert_eq!(actual.len(), 1);
     assert_eq!(actual[0], expected_full());
@@ -52,7 +53,7 @@ fn full_jpg() {
 
 #[test]
 fn full_jpeg() {
-    let actual = get_qr_bill_data("tests/data/full.jpeg", true);
+    let actual = decode("tests/data/full.jpeg");
 
     assert_eq!(actual.len(), 1);
     assert_eq!(actual[0], expected_full());
@@ -60,7 +61,7 @@ fn full_jpeg() {
 
 #[test]
 fn full_pdf() {
-    let actual = get_qr_bill_data("tests/data/full.pdf", true);
+    let actual = decode("tests/data/full.pdf");
 
     assert_eq!(actual.len(), 1);
     assert_eq!(actual[0], expected_full());
@@ -68,7 +69,7 @@ fn full_pdf() {
 
 #[test]
 fn rotated_png() {
-    let actual = get_qr_bill_data("tests/data/rotated.png", true);
+    let actual = decode("tests/data/rotated.png");
 
     assert_eq!(actual.len(), 1);
     assert_eq!(actual[0], expected_rotated());
@@ -76,7 +77,7 @@ fn rotated_png() {
 
 #[test]
 fn rotated_jpg() {
-    let actual = get_qr_bill_data("tests/data/rotated.jpg", true);
+    let actual = decode("tests/data/rotated.jpg");
 
     assert_eq!(actual.len(), 1);
     assert_eq!(actual[0], expected_rotated());
@@ -84,7 +85,7 @@ fn rotated_jpg() {
 
 #[test]
 fn rotated_jpeg() {
-    let actual = get_qr_bill_data("tests/data/rotated.jpeg", true);
+    let actual = decode("tests/data/rotated.jpeg");
 
     assert_eq!(actual.len(), 1);
     assert_eq!(actual[0], expected_rotated());
@@ -92,7 +93,7 @@ fn rotated_jpeg() {
 
 #[test]
 fn rotated_pdf() {
-    let actual = get_qr_bill_data("tests/data/rotated.pdf", true);
+    let actual = decode("tests/data/rotated.pdf");
 
     assert_eq!(actual.len(), 1);
     assert_eq!(actual[0], expected_rotated());
@@ -100,7 +101,7 @@ fn rotated_pdf() {
 
 #[test]
 fn double_png() {
-    let actual = get_qr_bill_data("tests/data/double.png", true);
+    let actual = decode("tests/data/double.png");
 
     let expected = [expected_double_1(), expected_double_2()];
 
@@ -111,7 +112,7 @@ fn double_png() {
 
 #[test]
 fn double_jpg() {
-    let actual = get_qr_bill_data("tests/data/double.jpg", true);
+    let actual = decode("tests/data/double.jpg");
 
     let expected = [expected_double_1(), expected_double_2()];
 
@@ -122,7 +123,7 @@ fn double_jpg() {
 
 #[test]
 fn double_jpeg() {
-    let actual = get_qr_bill_data("tests/data/double.jpeg", true);
+    let actual = decode("tests/data/double.jpeg");
 
     let expected = [expected_double_1(), expected_double_2()];
 
@@ -133,7 +134,7 @@ fn double_jpeg() {
 
 #[test]
 fn double_pdf() {
-    let actual = get_qr_bill_data("tests/data/double.pdf", true);
+    let actual = decode("tests/data/double.pdf");
     let expected = [expected_double_1(), expected_double_2()];
 
     assert_eq!(actual.len(), expected.len());
@@ -143,146 +144,146 @@ fn double_pdf() {
 
 #[test]
 fn none_png() {
-    let actual = get_qr_bill_data("tests/data/none.png", true);
+    let actual = decode("tests/data/none.png");
 
     assert!(actual.is_empty());
 }
 
 #[test]
 fn none_jpg() {
-    let actual = get_qr_bill_data("tests/data/none.jpg", true);
+    let actual = decode("tests/data/none.jpg");
 
     assert!(actual.is_empty());
 }
 
 #[test]
 fn none_jpeg() {
-    let actual = get_qr_bill_data("tests/data/none.jpeg", true);
+    let actual = decode("tests/data/none.jpeg");
 
     assert!(actual.is_empty());
 }
 
 #[test]
 fn none_pdf() {
-    let actual = get_qr_bill_data("tests/data/none.pdf", true);
+    let actual = decode("tests/data/none.pdf");
 
     assert!(actual.is_empty());
 }
 
 pub fn expected_minimal() -> QRData {
-    QRData::new(
-        "CH4289144165265158476".to_string(),
-        Address::new(
-            "S".to_string(),
-            "A".to_string(),
-            " ".to_string(),
-            "8000 Zürich".to_string(),
-            "CH".to_string(),
-        ),
-        None,
-        None,
-        "CHF".to_string(),
-        "NON".to_string(),
-        None,
-        None,
-        None,
-    )
+    QRData {
+        iban: "CH4289144165265158476".to_string(),
+        recipient_address: Address {
+            address_type: AddressType::Structured,
+            name: "A".to_string(),
+            address_line_1: " ".to_string(),
+            address_line_2: "8000 Zürich".to_string(),
+            country: "CH".to_string(),
+        },
+        sender_address: None,
+        amount: None,
+        currency: Currency::Chf,
+        reference_type: ReferenceType::Non,
+        reference: None,
+        message: None,
+        billing_information: None,
+    }
 }
 
 pub fn expected_full() -> QRData {
-    QRData::new(
-        "CH3389144927977473182".to_string(),
-        Address::new(
-            "S".to_string(),
-            "Test Recipient AG".to_string(),
-            "Teststreet 42a".to_string(),
-            "9000 Zürich".to_string(),
-            "CH".to_string(),
-        ),
-        Some(Address::new(
-            "S".to_string(),
-            "Sender AG".to_string(),
-            "Senderstreet 99C".to_string(),
-            "1234 Sendertown".to_string(),
-            "AT".to_string(),
-        )),
-        Some("1337.42".to_string()),
-        "EUR".to_string(),
-        "SCOR".to_string(),
-        Some("RF541234".to_string()),
-        Some("This is a test Message".to_string()),
-        None,
-    )
+    QRData {
+        iban: "CH3389144927977473182".to_string(),
+        recipient_address: Address {
+            address_type: AddressType::Structured,
+            name: "Test Recipient AG".to_string(),
+            address_line_1: "Teststreet 42a".to_string(),
+            address_line_2: "9000 Zürich".to_string(),
+            country: "CH".to_string(),
+        },
+        sender_address: Some(Address {
+            address_type: AddressType::Structured,
+            name: "Sender AG".to_string(),
+            address_line_1: "Senderstreet 99C".to_string(),
+            address_line_2: "1234 Sendertown".to_string(),
+            country: "AT".to_string(),
+        }),
+        amount: Some("1337.42".to_string()),
+        currency: Currency::Eur,
+        reference_type: ReferenceType::Scor,
+        reference: Some("RF541234".to_string()),
+        message: Some("This is a test Message".to_string()),
+        billing_information: None,
+    }
 }
 
 pub fn expected_rotated() -> QRData {
-    QRData::new(
-        "CH3389144927977473182".to_string(),
-        Address::new(
-            "S".to_string(),
-            "Test Recipient AG".to_string(),
-            "Teststreet 42a".to_string(),
-            "9000 Zürich".to_string(),
-            "CH".to_string(),
-        ),
-        Some(Address::new(
-            "S".to_string(),
-            "Sender AG".to_string(),
-            "Senderstreet 99C".to_string(),
-            "1234 Sendertown".to_string(),
-            "AT".to_string(),
-        )),
-        Some("1337.42".to_string()),
-        "EUR".to_string(),
-        "SCOR".to_string(),
-        Some("RF541234".to_string()),
-        Some("This is a test Message".to_string()),
-        None,
-    )
+    QRData {
+        iban: "CH3389144927977473182".to_string(),
+        recipient_address: Address {
+            address_type: AddressType::Structured,
+            name: "Test Recipient AG".to_string(),
+            address_line_1: "Teststreet 42a".to_string(),
+            address_line_2: "9000 Zürich".to_string(),
+            country: "CH".to_string(),
+        },
+        sender_address: Some(Address {
+            address_type: AddressType::Structured,
+            name: "Sender AG".to_string(),
+            address_line_1: "Senderstreet 99C".to_string(),
+            address_line_2: "1234 Sendertown".to_string(),
+            country: "AT".to_string(),
+        }),
+        amount: Some("1337.42".to_string()),
+        currency: Currency::Eur,
+        reference_type: ReferenceType::Scor,
+        reference: Some("RF541234".to_string()),
+        message: Some("This is a test Message".to_string()),
+        billing_information: None,
+    }
 }
 
 pub fn expected_double_1() -> QRData {
-    QRData::new(
-        "CH3389144927977473182".to_string(),
-        Address::new(
-            "S".to_string(),
-            "Test Recipient AG".to_string(),
-            "Teststreet 42a".to_string(),
-            "9000 Zürich".to_string(),
-            "CH".to_string(),
-        ),
-        Some(Address::new(
-            "S".to_string(),
-            "Sender AG".to_string(),
-            "Senderstreet 99C".to_string(),
-            "1234 Sendertown".to_string(),
-            "AT".to_string(),
-        )),
-        Some("1337.42".to_string()),
-        "EUR".to_string(),
-        "SCOR".to_string(),
-        Some("RF541234".to_string()),
-        Some("This is a test Message".to_string()),
-        None,
-    )
+    QRData {
+        iban: "CH3389144927977473182".to_string(),
+        recipient_address: Address {
+            address_type: AddressType::Structured,
+            name: "Test Recipient AG".to_string(),
+            address_line_1: "Teststreet 42a".to_string(),
+            address_line_2: "9000 Zürich".to_string(),
+            country: "CH".to_string(),
+        },
+        sender_address: Some(Address {
+            address_type: AddressType::Structured,
+            name: "Sender AG".to_string(),
+            address_line_1: "Senderstreet 99C".to_string(),
+            address_line_2: "1234 Sendertown".to_string(),
+            country: "AT".to_string(),
+        }),
+        amount: Some("1337.42".to_string()),
+        currency: Currency::Eur,
+        reference_type: ReferenceType::Scor,
+        reference: Some("RF541234".to_string()),
+        message: Some("This is a test Message".to_string()),
+        billing_information: None,
+    }
 }
 
 pub fn expected_double_2() -> QRData {
-    QRData::new(
-        "CH4289144165265158476".to_string(),
-        Address::new(
-            "S".to_string(),
-            "A".to_string(),
-            " ".to_string(),
-            "8000 Zürich".to_string(),
-            "CH".to_string(),
-        ),
-        None,
-        None,
-        "CHF".to_string(),
-        "NON".to_string(),
-        None,
-        None,
-        None,
-    )
+    QRData {
+        iban: "CH4289144165265158476".to_string(),
+        recipient_address: Address {
+            address_type: AddressType::Structured,
+            name: "A".to_string(),
+            address_line_1: " ".to_string(),
+            address_line_2: "8000 Zürich".to_string(),
+            country: "CH".to_string(),
+        },
+        sender_address: None,
+        amount: None,
+        currency: Currency::Chf,
+        reference_type: ReferenceType::Non,
+        reference: None,
+        message: None,
+        billing_information: None,
+    }
 }

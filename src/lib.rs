@@ -4,14 +4,17 @@
 //!
 //! See [the standard definition](https://www.six-group.com/de/products-services/banking-services/payment-standardization/standards/qr-bill.html#ig-qr-bill-v2.3)
 
+mod error;
 pub mod models;
 mod pdf_converter;
 mod qr_parser;
 
-use crate::models::qr_data::QRData;
+pub use crate::error::{Error, ParseError};
+pub use crate::models::address::{Address, AddressType};
+pub use crate::models::qr_data::{Currency, QRData, ReferenceType};
+
 use image::imageops::FilterType;
-use image::DynamicImage;
-use image::GrayImage;
+use image::{DynamicImage, GrayImage};
 use rayon::prelude::*;
 use rqrr::PreparedImage;
 use std::path::Path;
@@ -19,33 +22,42 @@ use std::path::Path;
 const CONTRAST: f32 = 40.0;
 const THRESHOLD: u8 = 180;
 
-pub fn get_qr_bill_data(file_path: &str, fail_on_error: bool) -> Vec<QRData> {
-    let images = load_images(file_path);
+/// Find and decode all QR codes in a PDF, PNG or JPEG file.
+///
+/// Returns an error if the file cannot be read. Otherwise returns one entry per QR code
+/// found, in page order: the decoded bill, or a [`ParseError`] if the QR code is not a
+/// valid Swiss QR bill.
+pub fn get_qr_bill_data(
+    file_path: impl AsRef<Path>,
+) -> Result<Vec<Result<QRData, ParseError>>, Error> {
+    let images = load_images(file_path.as_ref())?;
 
-    let qr_data_results: Vec<_> = images
+    Ok(images
         .into_par_iter()
         .flat_map(|img| extract_qr_data(&img))
-        .collect();
-
-    handle_errors(&qr_data_results, fail_on_error);
-
-    qr_data_results.into_iter().filter_map(Result::ok).collect()
+        .collect())
 }
 
-fn load_images(file_path: &str) -> Vec<DynamicImage> {
-    let extension = Path::new(file_path)
+fn load_images(file_path: &Path) -> Result<Vec<DynamicImage>, Error> {
+    let extension = file_path
         .extension()
         .and_then(|ext| ext.to_str())
-        .map(|ext| ext.to_ascii_lowercase());
+        .map(str::to_ascii_lowercase);
 
     match extension.as_deref() {
         Some("pdf") => pdf_converter::convert_to_images(file_path),
-        Some("png" | "jpg" | "jpeg") => vec![image::open(file_path).expect("Failed to load image")],
-        _ => panic!("Unsupported file format"),
+        Some("png" | "jpg" | "jpeg") => {
+            let image = image::open(file_path).map_err(|source| Error::Image {
+                path: file_path.to_path_buf(),
+                source: source.into(),
+            })?;
+            Ok(vec![image])
+        }
+        _ => Err(Error::UnsupportedFormat(file_path.to_path_buf())),
     }
 }
 
-fn extract_qr_data(img: &DynamicImage) -> Vec<Result<QRData, String>> {
+fn extract_qr_data(img: &DynamicImage) -> Vec<Result<QRData, ParseError>> {
     let original = img.to_luma8();
 
     let decoded = decode_qr_from_grayscale(original.clone());
@@ -111,12 +123,12 @@ fn extract_qr_data(img: &DynamicImage) -> Vec<Result<QRData, String>> {
     Vec::new()
 }
 
-fn decode_qr_from_grayscale(img: GrayImage) -> Vec<Result<QRData, String>> {
+fn decode_qr_from_grayscale(img: GrayImage) -> Vec<Result<QRData, ParseError>> {
     PreparedImage::prepare(img)
         .detect_grids()
         .into_iter()
         .filter_map(|grid| grid.decode().ok())
-        .map(|(_, content)| qr_parser::get_qr_code_data(&content))
+        .map(|(_, content)| content.parse())
         .collect()
 }
 
@@ -132,18 +144,4 @@ fn threshold_image(img: &GrayImage, threshold: u8) -> GrayImage {
         pixel[0] = if pixel[0] > threshold { 255 } else { 0 };
     }
     thresholded
-}
-
-fn handle_errors(results: &[Result<QRData, String>], fail_on_error: bool) {
-    if fail_on_error && results.iter().any(Result::is_err) {
-        eprintln!("Error parsing QR codes");
-
-        for result in results {
-            if let Err(err) = result {
-                eprintln!("{}", err);
-            }
-        }
-
-        std::process::exit(1);
-    }
 }

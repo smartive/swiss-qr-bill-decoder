@@ -1,28 +1,25 @@
 use serde::Serialize;
 
-#[derive(Serialize, Debug, PartialEq)]
-pub struct Address {
-    address_type: String,
-    name: String,
-    address_line_1: String,
-    address_line_2: String,
-    country: String,
+/// How the parts of an address are encoded in the QR code
+#[derive(Serialize, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum AddressType {
+    /// `S`: street, building number, postal code and town in separate fields
+    #[serde(rename = "S")]
+    Structured,
+    /// `K`: two free-form address lines
+    #[serde(rename = "K")]
+    Combined,
 }
 
-impl Address {
-    pub fn new(
-        address_type: String,
-        name: String,
-        address_line_1: String,
-        address_line_2: String,
-        country: String,
-    ) -> Self {
-        Self {
-            address_type,
-            name,
-            address_line_1,
-            address_line_2,
-            country,
-        }
-    }
+/// The address of the creditor or the debtor
+#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
+pub struct Address {
+    pub address_type: AddressType,
+    pub name: String,
+    /// Structured: `<street> <building number>`; combined: the first address line
+    pub address_line_1: String,
+    /// Structured: `<postal code> <town>`; combined: the second address line
+    pub address_line_2: String,
+    /// Two-letter ISO 3166-1 country code
+    pub country: String,
 }

@@ -3,14 +3,23 @@ use hayro::hayro_syntax::Pdf;
 use hayro::vello_cpu::color::palette::css::WHITE;
 use hayro::{render, PixmapSettings, RenderCache, RenderSettings};
 use image::{DynamicImage, RgbaImage};
+use std::path::Path;
+
+use crate::error::Error;
 
 /// Render resolution in DPI. PDF user space is 72 units per inch.
 const DPI: f32 = 400.0;
 
 /// Render every page of a PDF file to an image
-pub fn convert_to_images(file_input: &str) -> Vec<DynamicImage> {
-    let data = std::fs::read(file_input).expect("Failed to read PDF file");
-    let pdf = Pdf::new(data).expect("Failed to parse PDF file");
+pub fn convert_to_images(file_path: &Path) -> Result<Vec<DynamicImage>, Error> {
+    let data = std::fs::read(file_path).map_err(|source| Error::Io {
+        path: file_path.to_path_buf(),
+        source,
+    })?;
+    let pdf = Pdf::new(data).map_err(|source| Error::Pdf {
+        path: file_path.to_path_buf(),
+        source: source.into(),
+    })?;
 
     let cache = RenderCache::new();
     let interpreter_settings = InterpreterSettings::default();
@@ -23,7 +32,8 @@ pub fn convert_to_images(file_input: &str) -> Vec<DynamicImage> {
 
     pdf.pages()
         .iter()
-        .map(|page| {
+        .enumerate()
+        .map(|(index, page)| {
             let pixmap = render(
                 page,
                 &cache,
@@ -38,8 +48,11 @@ pub fn convert_to_images(file_input: &str) -> Vec<DynamicImage> {
                 u32::from(pixmap.height()),
                 pixmap.data_as_u8_slice().to_vec(),
             )
-            .expect("Rendered PDF page has an unexpected buffer size");
-            DynamicImage::ImageRgba8(image)
+            .ok_or_else(|| Error::PdfRender {
+                path: file_path.to_path_buf(),
+                page: index + 1,
+            })?;
+            Ok(DynamicImage::ImageRgba8(image))
         })
         .collect()
 }
