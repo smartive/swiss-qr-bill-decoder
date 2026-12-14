@@ -1,3 +1,10 @@
+## [2.0.1](https://github.com/smartive/swiss-qr-bill-decoder/compare/v2.0.0...v2.0.1) (2026-12-14)
+
+
+### Performance Improvements
+
+* replace nearest-neighbour resize with fast 2x pixel doubling ([#269](https://github.com/smartive/swiss-qr-bill-decoder/issues/269)) ([df0465a](https://github.com/smartive/swiss-qr-bill-decoder/commit/df0465a8244dfd0653daf06d57e00b8ff289867d))
+
 # [2.0.0](https://github.com/smartive/swiss-qr-bill-decoder/compare/v1.5.0...v2.0.0) (2026-12-14)
 
 
