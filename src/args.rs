@@ -1,12 +1,13 @@
 use clap::Parser;
+use std::path::PathBuf;
 
-/// Simple program to read swiss invoices QR codes as pdf or png files and the relevant data
+/// Read the QR codes of Swiss QR bills from a PDF, PNG or JPEG file and print their data as JSON
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
 pub struct Args {
-    /// The file to read (pdf or png)
+    /// The file to read (pdf, png, jpg or jpeg)
     #[arg(index = 1)]
-    pub(crate) input: String,
+    pub(crate) input: PathBuf,
 
     /// Pretty print the JSON output (default: false)
     #[arg(short, long, default_value_t = false)]

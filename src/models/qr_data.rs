@@ -1,42 +1,41 @@
 use crate::models::address::Address;
 use serde::Serialize;
 
-#[derive(Serialize, Debug, PartialEq)]
-pub struct QRData {
-    iban: String,
-    recipient_address: Address,
-    sender_address: Option<Address>,
-    amount: Option<String>,
-    currency: String,
-    reference_type: String,
-    reference: Option<String>,
-    message: Option<String>,
-    billing_information: Option<String>,
+/// Currency of the payment
+#[derive(Serialize, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[serde(rename_all = "UPPERCASE")]
+pub enum Currency {
+    Chf,
+    Eur,
 }
 
-impl QRData {
-    #[allow(clippy::too_many_arguments)]
-    pub fn new(
-        iban: String,
-        recipient_address: Address,
-        sender_address: Option<Address>,
-        amount: Option<String>,
-        currency: String,
-        reference_type: String,
-        reference: Option<String>,
-        message: Option<String>,
-        billing_information: Option<String>,
-    ) -> Self {
-        Self {
-            iban,
-            recipient_address,
-            sender_address,
-            amount,
-            currency,
-            reference_type,
-            reference,
-            message,
-            billing_information,
-        }
-    }
+/// Type of the payment reference
+#[derive(Serialize, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[serde(rename_all = "UPPERCASE")]
+pub enum ReferenceType {
+    /// QR reference (27 digits, used with a QR-IBAN)
+    Qrr,
+    /// Creditor reference (ISO 11649)
+    Scor,
+    /// No reference
+    Non,
+}
+
+/// The decoded content of a Swiss QR bill
+#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
+pub struct QRData {
+    pub iban: String,
+    /// The creditor
+    pub recipient_address: Address,
+    /// The ultimate debtor, if given
+    pub sender_address: Option<Address>,
+    /// Amount as written in the QR code (e.g. `"50.00"`), if given
+    pub amount: Option<String>,
+    pub currency: Currency,
+    pub reference_type: ReferenceType,
+    pub reference: Option<String>,
+    /// Unstructured message
+    pub message: Option<String>,
+    /// Structured billing information (e.g. `//S1/...`)
+    pub billing_information: Option<String>,
 }
