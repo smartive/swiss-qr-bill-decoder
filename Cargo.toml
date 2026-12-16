@@ -32,4 +32,4 @@ hayro = "=0.10.0"
 thiserror = "=2.0.21"
 
 [dev-dependencies]
-indoc = "=2.0.8"
+indoc = "=2.0.9"
