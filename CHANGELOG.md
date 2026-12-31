@@ -1,3 +1,10 @@
+## [2.0.4](https://github.com/smartive/swiss-qr-bill-decoder/compare/v2.0.3...v2.0.4) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** update rust crate thiserror to v2.0.28 ([#284](https://github.com/smartive/swiss-qr-bill-decoder/issues/284)) ([040ff76](https://github.com/smartive/swiss-qr-bill-decoder/commit/040ff76c0b480eb1c9c394a804ce34d24901f854))
+
 ## [2.0.3](https://github.com/smartive/swiss-qr-bill-decoder/compare/v2.0.2...v2.0.3) (2026-12-28)
 
 
