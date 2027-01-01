@@ -1,3 +1,10 @@
+## [2.0.7](https://github.com/smartive/swiss-qr-bill-decoder/compare/v2.0.6...v2.0.7) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** update rust crate rqrr to v0.12.0 ([#285](https://github.com/smartive/swiss-qr-bill-decoder/issues/285)) ([03e1f83](https://github.com/smartive/swiss-qr-bill-decoder/commit/03e1f83341338f3d5a1c609bfb371c08c9762491))
+
 ## [2.0.6](https://github.com/smartive/swiss-qr-bill-decoder/compare/v2.0.5...v2.0.6) (2027-01-01)
 
 
